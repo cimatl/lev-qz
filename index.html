@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>레위기 통합 서론 퀴즈: 창조-거룩-긍휼 문법</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --text-color: #333;
+            --bg-color: #f4f6f7;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Start Screen */
+        .start-btn, .next-btn, .restart-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+            margin-top: 20px;
+        }
+
+        .start-btn:hover, .next-btn:hover, .restart-btn:hover {
+            background-color: #2980b9;
+        }
+
+        /* Quiz Screen */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: #eee;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background-color: #fff;
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            color: var(--text-color);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #f0f8ff;
+            border-color: var(--primary-color);
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: var(--success-color);
+            color: #155724;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: var(--error-color);
+            color: #721c24;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        /* Feedback Section */
+        .feedback-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 5px solid var(--primary-color);
+            display: none; /* Hidden initially */
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+
+        /* Result Screen */
+        .result-score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .result-message {
+            text-align: center;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #555;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>레위기 통합 서론 퀴즈</h1>
+        <div class="subtitle">움직임 신학과 창조-거룩-긍휼 문법</div>
+    </header>
+
+    <div id="start-screen" class="screen active">
+        <p style="text-align: center; line-height: 1.6;">
+            본 퀴즈는 레위기 19장의 거룩함, 창조의 분리 문법,<br>
+            그리고 예수님의 긍휼까지 이어지는<br>
+            신학적 흐름을 점검하는 7개의 문항으로 구성되어 있습니다.
+        </p>
+        <button class="start-btn" onclick="startQuiz()">퀴즈 시작하기</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div class="question-count" style="margin-bottom: 10px; color: #888; font-size: 0.9rem;">
+            Question <span id="current-q-num">1</span> / 7
+        </div>
+        <div id="question-text" class="question-text"></div>
+        <div id="options-container" class="options-container"></div>
+        
+        <div id="feedback-section" class="feedback-section">
+            <span class="feedback-title">해설:</span>
+            <span id="feedback-text"></span>
+        </div>
+
+        <button id="next-btn" class="next-btn" style="display: none;" onclick="nextQuestion()">다음 문제</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <div class="result-score">
+            <span id="final-score">0</span> / 7
+        </div>
+        <div id="result-message" class="result-message"></div>
+        <button class="restart-btn" onclick="restartQuiz()">다시 풀기</button>
+    </div>
+</div>
+
+<script>
+    // Quiz Data
+    const quizData = [
+        {
+            question: "레위기 19:2에서 '거룩하라'는 명령의 청중은 누구인가?",
+            options: ["아론과 그의 아들들 (제사장)", "레위 지파 전체", "이스라엘 자손의 온 회중", "모세와 여호수아"],
+            correct: 2,
+            explanation: "'כָּל־עֲדַת בְּנֵי־יִשְׂרָאֵל'(온 회중)은 거룩의 소명이 제사장만이 아닌 전체 공동체에게 주어졌음을 나타냅니다."
+        },
+        {
+            question: "창세기 1장과 레위기 20:24-26에서 공통으로 사용되는 히브리어 동사는?",
+            options: ["יָצַר (형성하다)", "בָּרָא (창조하다)", "בָּדַל (분리하다)", "קָרָא (부르다)"],
+            correct: 2,
+            explanation: "창세기 1장의 빛/어둠 분리와 레위기 20장의 이스라엘 분리는 동일한 동사 'בָּדַל(바달)'을 사용하여 창조와 거룩의 연속성을 보여줍니다."
+        },
+        {
+            question: "본 수업의 '창조-거룩-긍휼 문법'에 따르면, 분리(בָּדַל)의 궁극적 목적은?",
+            options: ["불순한 것의 영구적 배제", "이스라엘의 민족적 우월성 확립", "하나님의 임재를 위한 거주 가능한 공간 창출", "율법 준수 여부 판별"],
+            correct: 2,
+            explanation: "분리는 종착점(terminal)이 아닌 도구(instrumental)이며, 그 목적은 하나님이 백성 가운데 거하실 수 있는 공간을 창출하는 것입니다."
+        },
+        {
+            question: "레위기 10:10에서 제시된 두 쌍의 구별은?",
+            options: ["선/악, 의/불의", "거룩/속됨, 정결/부정", "이스라엘/이방, 남성/여성", "제사장/평신도, 성인/어린이"],
+            correct: 1,
+            explanation: "레위기 10:10은 '거룩하고 속된 것을 분별하며 부정하고 정한 것을 분별하라'는 두 쌍의 구별을 제시합니다."
+        },
+        {
+            question: "레위기 19:2의 '거룩하라'와 누가복음 6:36의 '자비로운 자가 되라'의 관계에 대한 올바른 설명은?",
+            options: ["구약의 거룩이 신약에서 완전히 폐기됨", "거룩과 긍휼은 서로 반대되는 개념임", "예수님이 거룩의 본래 목적인 긍휼을 계시함", "두 명령은 서로 관련이 없음"],
+            correct: 2,
+            explanation: "레 19장 자체가 이웃/외국인 사랑 등 긍휼을 포함하며, 예수님은 이를 대체가 아닌 거룩의 본질로 심화하여 계시하셨습니다."
+        },
+        {
+            question: "레위기의 정결 체계에 대한 올바른 설명은?",
+            options: ["부정함은 항상 도덕적 죄를 의미함", "부정한 상태는 영구적이며 회복 불가능함", "부정은 대부분 일시적이며 회복의 경로가 존재함", "정결 규정은 제사장에게만 적용됨"],
+            correct: 2,
+            explanation: "출산, 월경, 시신 접촉 등 많은 부정은 도덕적으로 중립이며, 시간 경과와 정결 의식을 통해 회복 가능한 일시적 상태입니다."
+        },
+        {
+            question: "창조-거룩-긍휼 문법에서 긍휼(רַחֲמִים)의 의미는?",
+            options: ["율법 준수에서의 면제", "부정한 자에 대한 심판 유예", "손상된 관계에서 임재(교제)로의 귀환", "이방인에 대한 동정심"],
+            correct: 2,
+            explanation: "긍휼(라하밈)은 '자궁'에서 유래한 단어로, 생명의 근원인 자궁으로의 귀환, 즉 손상된 관계 회복과 임재로의 복귀를 의미합니다."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+
+    // DOM Elements
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const nextBtn = document.getElementById('next-btn');
+    const progressFill = document.getElementById('progress-fill');
+    const currentQNum = document.getElementById('current-q-num');
+    const feedbackSection = document.getElementById('feedback-section');
+    const feedbackText = document.getElementById('feedback-text');
+
+    function startQuiz() {
+        startScreen.classList.remove('active');
+        quizScreen.classList.add('active');
+        currentQuestionIndex = 0;
+        score = 0;
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        isAnswered = false;
+        const currentData = quizData[currentQuestionIndex];
+        
+        // UI Reset
+        questionText.textContent = `Q${currentQuestionIndex + 1}. ${currentData.question}`;
+        optionsContainer.innerHTML = '';
+        nextBtn.style.display = 'none';
+        feedbackSection.style.display = 'none';
+        
+        // Update Progress
+        currentQNum.textContent = currentQuestionIndex + 1;
+        const progressPercent = ((currentQuestionIndex) / quizData.length) * 100;
+        progressFill.style.width = `${progressPercent}%`;
+
+        // Create Options
+        currentData.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.className = 'option-btn';
+            button.textContent = option;
+            button.onclick = () => checkAnswer(index, button);
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    function checkAnswer(selectedIndex, selectedBtn) {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        const currentData = quizData[currentQuestionIndex];
+        const buttons = optionsContainer.getElementsByClassName('option-btn');
+
+        // Check Logic
+        if (selectedIndex === currentData.correct) {
+            score++;
+            selectedBtn.classList.add('correct');
+        } else {
+            selectedBtn.classList.add('wrong');
+            // Show correct answer
+            buttons[currentData.correct].classList.add('correct');
+        }
+
+        // Disable all buttons
+        Array.from(buttons).forEach(btn => btn.disabled = true);
+
+        // Show Feedback
+        feedbackText.textContent = currentData.explanation;
+        feedbackSection.style.display = 'block';
+        nextBtn.style.display = 'block';
+        
+        // Update progress bar to completed state for this question
+        const progressPercent = ((currentQuestionIndex + 1) / quizData.length) * 100;
+        progressFill.style.width = `${progressPercent}%`;
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        quizScreen.classList.remove('active');
+        resultScreen.classList.add('active');
+        
+        const finalScoreEl = document.getElementById('final-score');
+        const resultMessageEl = document.getElementById('result-message');
+        
+        finalScoreEl.textContent = score;
+
+        if (score === 7) {
+            resultMessageEl.innerHTML = "🎉 완벽합니다!<br>레위기의 핵심 신학을 정확히 이해하고 계십니다.";
+        } else if (score >= 5) {
+            resultMessageEl.innerHTML = "👏 훌륭합니다!<br>대부분의 개념을 잘 이해하고 계십니다.";
+        } else {
+            resultMessageEl.innerHTML = "✍️ 수고하셨습니다.<br>해설을 다시 한 번 확인하며 복습해보세요.";
+        }
+    }
+
+    function restartQuiz() {
+        resultScreen.classList.remove('active');
+        startScreen.classList.add('active');
+    }
+</script>
+
+</body>
+</html>
